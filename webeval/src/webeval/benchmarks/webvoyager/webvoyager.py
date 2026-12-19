@@ -12,6 +12,7 @@ from ...eval_result import EvalResult
 from ...utils import download_file, load_jsonl, load_json
 from ...evaluators import compute_aggregate_metrics_gpt_evaluator, filter_no_answer_no_error, safe_mean, compute_refusal_metrics
 from webeval.trajectory import FinalAnswer, Trajectory
+from .gpt_eval import parse_verdict
 
 import openai
 
@@ -238,15 +239,7 @@ class WebVoyagerBenchmark(Benchmark):
 
         assert isinstance(response.content, str)
         gpt_response_text = response.content
-        # Parse out the text from the model
-        verdict = 0.0
-        if "NOT SUCCESS" in gpt_response_text:
-            verdict = 0.0
-        elif "SUCCESS" in gpt_response_text:
-            verdict = 1.0
-        else:
-            verdict = 0.0  # Could not decide
-
+        verdict = float(parse_verdict(gpt_response_text) or 0)
         return verdict, gpt_response_text
 
     def compute_aggregate_metrics(self, scores: List[EvalResult]) -> Dict[str, Any]:
