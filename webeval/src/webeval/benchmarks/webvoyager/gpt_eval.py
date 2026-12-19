@@ -28,6 +28,13 @@ Result Response: <answer>
 <num> screenshots at the end: """
 
 
+def parse_verdict(response: str) -> int | None:
+    """Read the final WebVoyager label, not mentions in the explanation."""
+    plain_text = re.sub(r"""[*_`'"]""", "", response)
+    match = re.search(r"\b((?i:NOT)\s+)?SUCCESS[.!]?\s*$", plain_text)
+    return int(match.group(1) is None) if match else None
+
+
 def encode_image(image_path):
     with open(image_path, "rb") as image_file:
         return base64.b64encode(image_file.read()).decode('utf-8')
@@ -125,9 +132,7 @@ def auto_eval_by_gpt4v(process_dir, openai_client, api_model, img_num):
     print(print_message)
     print(gpt_4v_res)
 
-    auto_eval_res = 0 if 'NOT SUCCESS' in gpt_4v_res else 1
-    if 'SUCCESS' not in gpt_4v_res:
-        auto_eval_res = None
+    auto_eval_res = parse_verdict(gpt_4v_res)
     print('Auto_eval_res:', auto_eval_res)
     print()
     return auto_eval_res
