@@ -64,11 +64,12 @@ def save_and_truncate_command_output(
     read_cmd = (
         f"Get-Content '{env_path}'" if os_type == "windows" else f"cat {env_path}"
     )
-    half = max_chars // 2
+    head = max_chars - max_chars // 2
+    tail = max_chars // 2
     return (
-        f"{output[:half]}\n"
+        f"{output[:head]}\n"
         f"... [truncated {len(output) - max_chars} chars] ...\n"
-        f"{output[-half:]}\n"
+        f"{output[len(output) - tail:]}\n"
         f"Full output saved to: {env_path}\n"
         f"You can read it with: {read_cmd}"
     )
@@ -82,11 +83,12 @@ def truncate_observation(text: str, max_chars: int = 1000) -> str:
     """
     if len(text) <= max_chars:
         return text
-    half = max_chars // 2
+    head = max(max_chars, 0) - max(max_chars, 0) // 2
+    tail = max(max_chars, 0) // 2
     return (
-        text[:half]
+        text[:head]
         + f"\n... [truncated {len(text) - max_chars} chars] ...\n"
-        + text[-half:]
+        + text[len(text) - tail :]
     )
 
 
